@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Vortex Highlight Reel</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+
+  /* Video always fills the whole screen (cropped like "cover", no black bars) */
+  #wrap { position: fixed; inset: 0; overflow: hidden; }
+  #player {
+    position: absolute; top: 50%; left: 50%;
+    width: max(100vw, 177.78vh);   /* 16:9 */
+    height: max(100vh, 56.25vw);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Invisible layer that catches clicks (the iframe would swallow them) */
+  #clickLayer { position: fixed; inset: 0; z-index: 5; cursor: pointer; }
+
+  #hint {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 6;
+    color: #fff; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.25);
+    padding: 12px 22px; border-radius: 999px; font-size: 15px; pointer-events: none;
+    transition: opacity .6s;
+  }
+  #hint.hide { opacity: 0; }
+  body.idle { cursor: none; }
+  body.idle #clickLayer { cursor: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="player"></div></div>
+<div id="clickLayer" title="Click for fullscreen and sound"></div>
+<div id="hint">Click anywhere for fullscreen &amp; sound</div>
+
+<script>
+  const VIDEO_ID = "_zgQJSMJH8s";
+  let player;
+
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player("player", {
+      videoId: VIDEO_ID,
+      playerVars: {
+        autoplay: 1, mute: 1,          // browsers only allow autoplay when muted
+        loop: 1, playlist: VIDEO_ID,   // loop a single video
+        controls: 0, disablekb: 1, fs: 0, rel: 0,
+        iv_load_policy: 3, modestbranding: 1, playsinline: 1,
+        origin: location.origin
+      },
+      events: {
+        onReady: e => e.target.playVideo(),
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(0); e.target.playVideo(); }
+        }
+      }
+    });
+  }
+
+  // One click: go fullscreen + turn sound on. Click again (or Esc) to leave fullscreen.
+  document.getElementById("clickLayer").addEventListener("click", () => {
+    if (player && player.isMuted) { player.unMute(); player.setVolume(100); player.playVideo(); }
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen();
+    document.getElementById("hint").classList.add("hide");
+  });
+
+  // Hide the hint and mouse cursor when idle
+  let idleTimer;
+  function wake() {
+    document.body.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => document.body.classList.add("idle"), 2500);
+  }
+  document.addEventListener("mousemove", wake); wake();
+  setTimeout(() => document.getElementById("hint").classList.add("hide"), 6000);
+</script>
+</body>
+</html>
