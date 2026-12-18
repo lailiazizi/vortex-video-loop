@@ -21,21 +21,13 @@
   /* Invisible layer that catches clicks (the iframe would swallow them) */
   #clickLayer { position: fixed; inset: 0; z-index: 5; cursor: pointer; }
 
-  #hint {
-    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 6;
-    color: #fff; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.25);
-    padding: 12px 22px; border-radius: 999px; font-size: 15px; pointer-events: none;
-    transition: opacity .6s;
-  }
-  #hint.hide { opacity: 0; }
   body.idle { cursor: none; }
   body.idle #clickLayer { cursor: none; }
 </style>
 </head>
 <body>
 <div id="wrap"><div id="player"></div></div>
-<div id="clickLayer" title="Click for fullscreen and sound"></div>
-<div id="hint">Click anywhere for fullscreen &amp; sound</div>
+<div id="clickLayer"></div>
 
 <script>
   const VIDEO_ID = "_zgQJSMJH8s";
@@ -69,10 +61,9 @@
     if (player && player.isMuted) { player.unMute(); player.setVolume(100); player.playVideo(); }
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
     else document.exitFullscreen();
-    document.getElementById("hint").classList.add("hide");
   });
 
-  // Hide the hint and mouse cursor when idle
+  // Hide the mouse cursor when idle
   let idleTimer;
   function wake() {
     document.body.classList.remove("idle");
@@ -80,7 +71,6 @@
     idleTimer = setTimeout(() => document.body.classList.add("idle"), 2500);
   }
   document.addEventListener("mousemove", wake); wake();
-  setTimeout(() => document.getElementById("hint").classList.add("hide"), 6000);
 </script>
 </body>
 </html>
